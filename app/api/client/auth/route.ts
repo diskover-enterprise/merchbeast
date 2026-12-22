@@ -1,7 +1,16 @@
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { clearSessionCookie, createSessionCookie } from '@/lib/session-cookie'
 
 export async function POST(request: Request) {
+  if (!process.env.NEXTAUTH_SECRET) {
+    console.error('[client/auth] NEXTAUTH_SECRET is not set, refusing all logins')
+    return Response.json(
+      { error: 'Client login is not configured: NEXTAUTH_SECRET is not set on the server' },
+      { status: 500 },
+    )
+  }
+
   const { email, password } = await request.json()
   const db = prisma
 
@@ -24,24 +33,12 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Invalid email or password' }, { status: 401 })
   }
 
-  const maxAge = 60 * 60 * 24 * 7
-  const cookieValue = `mb-client-auth=${shop.id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}; Secure`
-
-  return new Response(JSON.stringify({ ok: true, shopId: shop.id, shopName: shop.name }), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-      'Set-Cookie': cookieValue,
-    },
-  })
+  return Response.json(
+    { ok: true, shopId: shop.id, shopName: shop.name },
+    { headers: { 'Set-Cookie': createSessionCookie('client', shop.id) } },
+  )
 }
 
 export async function DELETE() {
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-      'Set-Cookie': 'mb-client-auth=; Path=/; HttpOnly; Max-Age=0',
-    },
-  })
+  return Response.json({ ok: true }, { headers: { 'Set-Cookie': clearSessionCookie('client') } })
 }

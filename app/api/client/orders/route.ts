@@ -1,9 +1,8 @@
 import { prisma } from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getClientShopId } from '@/lib/session-cookie'
 
 export async function GET() {
-  const cookieStore = await cookies()
-  const shopId = cookieStore.get('mb-client-auth')?.value
+  const shopId = await getClientShopId()
   if (!shopId) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   const db = prisma

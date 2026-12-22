@@ -1,10 +1,9 @@
 import { prisma } from '@/lib/prisma'
-import { cookies } from 'next/headers'
+import { getClientShopId } from '@/lib/session-cookie'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
-  const cookieStore = await cookies()
-  const shopId = cookieStore.get('mb-client-auth')?.value
+  const shopId = await getClientShopId()
   if (!shopId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const shop = await prisma.shop.findUnique({ where: { id: shopId }, select: { id: true } })
