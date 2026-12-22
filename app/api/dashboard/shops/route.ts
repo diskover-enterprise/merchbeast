@@ -1,6 +1,10 @@
 import { prisma } from '@/lib/prisma'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function GET() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
 
   const shops = await prisma.shop.findMany({
     orderBy: { createdAt: 'asc' },

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { slugify } from '@/lib/slugify'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 function getDB() {
   return prisma
@@ -24,6 +25,10 @@ function deserialize(p: any) {
 }
 
 export async function GET(request: Request) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const db = getDB()
   const { searchParams } = new URL(request.url)
   const shopId = searchParams.get('shopId')
@@ -35,6 +40,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const db = getDB()
   const body = await request.json()
   const slug = body.slug || slugify(body.name)

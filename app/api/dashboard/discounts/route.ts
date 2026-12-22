@@ -1,6 +1,11 @@
 import { prisma } from '@/lib/prisma'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function GET(request: Request) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const { searchParams } = new URL(request.url)
   const shopId = searchParams.get('shopId')
   if (!shopId) return Response.json({ error: 'shopId required' }, { status: 400 })
@@ -14,6 +19,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const body = await request.json()
   const { shopId, code, type, value, minOrderAmount, maxUses, expiresAt } = body
 

@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function GET() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const shops = await prisma.shop.findMany({ select: { id: true, slug: true, ownerEmail: true } })
     if (!shops.length) return NextResponse.json({ error: 'no shops found', count: 0 })

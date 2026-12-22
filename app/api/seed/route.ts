@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 const PASSWORD_HASH = bcrypt.hashSync('password123', 10)
 
@@ -105,10 +106,13 @@ const shops = [
   },
 ]
 
-export async function GET(req: NextRequest) {
-  const token = req.nextUrl.searchParams.get('token')
-  if (token !== 'seed-merchbeast-2026') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+// Wipes the database, so it never runs on a deployed build.
+export async function GET() {
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ error: 'Seeding is disabled in production' }, { status: 403 })
+  }
+  if (!(await isDashboardAuthed())) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
