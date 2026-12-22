@@ -51,6 +51,11 @@ const COUNTRIES_OF_ORIGIN = [
 
 const CUSMA_COUNTRIES = ['CA', 'US', 'MX']
 
+// Weights are entered in ounces but stored in grams
+const GRAMS_PER_OZ = 28.3495
+const gramsToOz = (grams: number) => grams > 0 ? String(Math.round(grams / GRAMS_PER_OZ * 10) / 10) : ''
+const ozToGrams = (oz: string) => Math.round(Number(oz) * GRAMS_PER_OZ)
+
 const emptyForm = {
   shopId: '',
   name: '',
@@ -70,7 +75,7 @@ const emptyForm = {
   stock: '',
   material: '',
   sortOrder: '0',
-  weightGrams: '',
+  weightOz: '',
   productType: '',
   countryOfOrigin: '',
   cusmaCertified: false,
@@ -340,7 +345,7 @@ export default function ProductsPage() {
   function openEdit(p: MerchProduct) {
     setEditing(p)
     const pa = p as any
-    setForm({ shopId: p.shopId || '', name: p.name, description: p.description, price: p.price, priceUsd: pa.priceUsd > 0 ? String(pa.priceUsd / 100) : '', cost: p.cost != null ? String(p.cost) : '', yourCost: pa.yourCost > 0 ? String(pa.yourCost / 100) : '', sku: p.sku || '', tag: p.tag || '', images: p.images, sizes: p.sizes, colors: p.colors, colorImages: p.colorImages || {}, variants: p.variants || [], active: p.active, stock: p.stock != null ? String(p.stock) : '', material: p.material || '', sortOrder: p.sortOrder != null ? String(p.sortOrder) : '0', weightGrams: pa.weightGrams > 0 ? String(pa.weightGrams) : '', productType: pa.productType || '', countryOfOrigin: pa.countryOfOrigin || '', cusmaCertified: pa.cusmaCertified || false })
+    setForm({ shopId: p.shopId || '', name: p.name, description: p.description, price: p.price, priceUsd: pa.priceUsd > 0 ? String(pa.priceUsd / 100) : '', cost: p.cost != null ? String(p.cost) : '', yourCost: pa.yourCost > 0 ? String(pa.yourCost / 100) : '', sku: p.sku || '', tag: p.tag || '', images: p.images, sizes: p.sizes, colors: p.colors, colorImages: p.colorImages || {}, variants: p.variants || [], active: p.active, stock: p.stock != null ? String(p.stock) : '', material: p.material || '', sortOrder: p.sortOrder != null ? String(p.sortOrder) : '0', weightOz: gramsToOz(pa.weightGrams), productType: pa.productType || '', countryOfOrigin: pa.countryOfOrigin || '', cusmaCertified: pa.cusmaCertified || false })
     setSaveError('')
     setShowForm(true)
   }
@@ -348,7 +353,7 @@ export default function ProductsPage() {
   function openDuplicate(p: MerchProduct) {
     setEditing(null) // treat as new product
     const pa = p as any
-    setForm({ shopId: p.shopId || '', name: `${p.name} (Copy)`, description: p.description, price: p.price, priceUsd: pa.priceUsd > 0 ? String(pa.priceUsd / 100) : '', cost: p.cost != null ? String(p.cost) : '', yourCost: pa.yourCost > 0 ? String(pa.yourCost / 100) : '', sku: '', tag: p.tag || '', images: p.images, sizes: p.sizes, colors: p.colors, colorImages: p.colorImages || {}, variants: p.variants || [], active: false, stock: p.stock != null ? String(p.stock) : '', material: p.material || '', sortOrder: '0', weightGrams: pa.weightGrams > 0 ? String(pa.weightGrams) : '', productType: pa.productType || '', countryOfOrigin: pa.countryOfOrigin || '', cusmaCertified: pa.cusmaCertified || false })
+    setForm({ shopId: p.shopId || '', name: `${p.name} (Copy)`, description: p.description, price: p.price, priceUsd: pa.priceUsd > 0 ? String(pa.priceUsd / 100) : '', cost: p.cost != null ? String(p.cost) : '', yourCost: pa.yourCost > 0 ? String(pa.yourCost / 100) : '', sku: '', tag: p.tag || '', images: p.images, sizes: p.sizes, colors: p.colors, colorImages: p.colorImages || {}, variants: p.variants || [], active: false, stock: p.stock != null ? String(p.stock) : '', material: p.material || '', sortOrder: '0', weightOz: gramsToOz(pa.weightGrams), productType: pa.productType || '', countryOfOrigin: pa.countryOfOrigin || '', cusmaCertified: pa.cusmaCertified || false })
     setSaveError('')
     setShowForm(true)
   }
@@ -362,7 +367,7 @@ export default function ProductsPage() {
       const res = await fetch(url, {
         method: editing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, weightGrams: ozToGrams(form.weightOz) }),
       })
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
@@ -530,8 +535,8 @@ export default function ProductsPage() {
                       </select>
                     </div>
                     <div className="db-field">
-                      <label>Weight (grams)</label>
-                      <input type="number" min="0" value={(form as any).weightGrams} onChange={e => setForm({ ...form, weightGrams: e.target.value } as any)} placeholder="e.g. 200" />
+                      <label>Weight (oz)</label>
+                      <input type="number" min="0" step="0.1" value={form.weightOz} onChange={e => setForm({ ...form, weightOz: e.target.value })} placeholder="e.g. 7" />
                     </div>
                     <div className="db-field">
                       <label>Country of Origin</label>
