@@ -18,10 +18,18 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`db-badge db-badge-${key}`}>{label}</span>
 }
 
+// Paid, not yet shipped, and not already in Chit Chats
+function canSend(order: any) {
+  return ['paid', 'in-production'].includes(order.status) && !order.chitchatsId
+}
+
 export default function OrdersPage() {
   const [orders, setOrders] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [shopFilter, setShopFilter] = useState('all')
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [sendProgress, setSendProgress] = useState<string | null>(null)
+  const [sendSummary, setSendSummary] = useState<string | null>(null)
 
   useEffect(() => {
     fetch('/api/orders').then((r) => r.json()).then((data) => {
@@ -32,6 +40,44 @@ export default function OrdersPage() {
 
   const shops = Array.from(new Set(orders.map(o => o.shopSlug).filter(Boolean))).sort()
   const filtered = shopFilter === 'all' ? orders : orders.filter(o => o.shopSlug === shopFilter)
+
+  const unfulfilled = filtered.filter(o => o.status === 'paid' && canSend(o))
+  const allSelected = unfulfilled.length > 0 && unfulfilled.every(o => selected.has(o.id))
+  const toSend = filtered.filter(o => selected.has(o.id) && canSend(o))
+
+  function toggleSelected(orderId: string) {
+    setSelected(prev => {
+      const next = new Set(prev)
+      if (!next.delete(orderId)) next.add(orderId)
+      return next
+    })
+  }
+
+  // One at a time, so a bad order only fails itself. Orders that fail stay selected for another try.
+  async function sendToChitChats() {
+    let sent = 0
+    let test = false
+    setSendSummary(null)
+    for (const [idx, { id }] of toSend.entries()) {
+      setSendProgress(`Sending ${idx + 1} of ${toSend.length}…`)
+      const res = await fetch(`/api/orders/${id}/chitchats`, { method: 'POST' }).catch(() => null)
+      const data = await res?.json().catch(() => null)
+      if (res?.ok && data) {
+        sent++
+        test = data.test
+        setOrders(prev => prev.map(o => o.id === id
+          ? { ...o, _sendError: null, ...(data.test ? { _testSent: true } : { chitchatsId: data.chitchatsId, trackingUrl: data.trackingUrl }) }
+          : o
+        ))
+        setSelected(prev => new Set([...prev].filter(s => s !== id)))
+      } else {
+        setOrders(prev => prev.map(o => o.id === id ? { ...o, _sendError: data?.error ?? 'Could not reach the server' } : o))
+      }
+    }
+    const failed = toSend.length - sent
+    setSendProgress(null)
+    setSendSummary(`${sent} sent${test ? ' to the test site' : ''}${failed ? `, ${failed} not sent` : ''}`)
+  }
 
   async function fetchAddress(orderId: string) {
     setOrders(prev => prev.map(o => o.id === orderId ? { ...o, _fetchingAddress: true, _error: null } : o))
@@ -98,9 +144,16 @@ export default function OrdersPage() {
         <span className="num">[ 02 ]</span>
         <span className="label">Orders</span>
         <span className="spacer" />
+        {sendSummary && <span role="status" style={{ whiteSpace: 'nowrap' }}>{sendSummary}</span>}
+        {(toSend.length > 0 || sendProgress) && (
+          <button className="db-fulfill-btn mark" onClick={sendToChitChats} disabled={!!sendProgress}>
+            {sendProgress ?? `Send ${toSend.length} to Chit Chats`}
+          </button>
+        )}
         <select
           value={shopFilter}
-          onChange={e => setShopFilter(e.target.value)}
+          onChange={e => { setShopFilter(e.target.value); setSelected(new Set()) }}
+          disabled={!!sendProgress}
           style={{
             fontSize: 11, fontFamily: 'monospace', padding: '4px 8px',
             background: 'var(--paper)', color: 'var(--ink)', border: '1px solid var(--ink-mute)',
@@ -130,6 +183,16 @@ export default function OrdersPage() {
               <table className="db-table">
                 <thead>
                   <tr>
+                    <th>
+                      <input
+                        type="checkbox"
+                        aria-label="Select all unfulfilled orders"
+                        title="Select all unfulfilled orders"
+                        checked={allSelected}
+                        disabled={unfulfilled.length === 0 || !!sendProgress}
+                        onChange={() => setSelected(allSelected ? new Set() : new Set(unfulfilled.map(o => o.id)))}
+                      />
+                    </th>
                     <th>Order ID</th>
                     {shopFilter === 'all' && <th>Shop</th>}
                     <th>Customer</th>
@@ -147,6 +210,17 @@ export default function OrdersPage() {
                 <tbody>
                   {filtered.map((order) => (
                     <tr key={order.id}>
+                      <td>
+                        {canSend(order) && (
+                          <input
+                            type="checkbox"
+                            aria-label={`Select order from ${order.customer?.name}`}
+                            checked={selected.has(order.id)}
+                            disabled={!!sendProgress}
+                            onChange={() => toggleSelected(order.id)}
+                          />
+                        )}
+                      </td>
                       <td className="mono">{order.id.slice(0, 8)}…</td>
                       {shopFilter === 'all' && <td style={{ fontSize: 12, textTransform: 'capitalize' }}>{order.shopSlug?.replace(/-/g, ' ') || '—'}</td>}
                       <td className="strong">
@@ -173,6 +247,9 @@ export default function OrdersPage() {
                             </div>
                           ))}
                         </div>
+                        {order._sendError && (
+                          <p style={{ fontSize: 11, marginTop: 8, whiteSpace: 'pre-line', color: '#ff5050' }}>{order._sendError}</p>
+                        )}
                       </td>
                       <td style={{ fontSize: 12 }}>
                         {order.shippingAddress
@@ -193,7 +270,7 @@ export default function OrdersPage() {
                       <td style={{ fontSize: 12 }}>
                         {order.trackingUrl
                           ? <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--neon)', textDecoration: 'none', fontFamily: 'monospace', fontSize: 11 }}>{order.chitchatsId}</a>
-                          : <span style={{ color: 'var(--ink-mute)' }}>—</span>}
+                          : <span style={{ color: 'var(--ink-mute)' }}>{order.chitchatsId ?? (order._testSent ? 'Test sent ✓' : '—')}</span>}
                       </td>
                       <td>
                         <select
