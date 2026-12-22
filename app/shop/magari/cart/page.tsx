@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
+import { MarketingOptIn } from '@/components/MarketingOptIn'
 import { MagariShell } from '@/components/storefront/magari/MagariShell'
 import { MAGARI_PATH } from '@/components/storefront/magari/Header'
 import { ChalkHeading } from '@/components/storefront/magari/Chalk'
@@ -18,6 +19,7 @@ export default function MagariCartPage() {
 function Bag() {
   const { items, removeFromCart, updateQuantity, total, isUS, currency } = useCart()
   const [loading, setLoading] = useState(false)
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [error, setError] = useState('')
 
   async function checkout() {
@@ -31,6 +33,7 @@ function Bag() {
           items: items.map(i => ({ slug: i.product.slug, quantity: i.quantity, size: i.size, color: i.color, image: i.image })),
           shopSlug: 'magari',
           isUS,
+          marketingOptIn,
         }),
       })
       const data = await res.json()
@@ -82,6 +85,7 @@ function Bag() {
             <div className="mg-cart-summary">
               <div className="mg-cart-row"><span>Subtotal</span><span>${total.toFixed(2)} {currency}</span></div>
               <div className="mg-cart-row mg-muted" style={{ fontSize: 13 }}><span>Shipping</span><span>{isUS ? '$15 to the US' : '$10 across Canada'}, added at checkout</span></div>
+              <MarketingOptIn shopSlug="magari" checked={marketingOptIn} onChange={setMarketingOptIn} />
               <button className="mg-btn" onClick={checkout} disabled={loading} style={{ marginTop: 16 }}>
                 {loading ? 'Opening checkout…' : 'Check out'}
               </button>

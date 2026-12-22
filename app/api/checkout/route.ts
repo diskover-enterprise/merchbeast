@@ -19,11 +19,12 @@ function findStaticProduct(slug: string) {
 
 export async function POST(request: Request) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
-  const { items, discountCode, shopSlug: bodyShopSlug, isUS: bodyIsUS } = await request.json() as {
+  const { items, discountCode, shopSlug: bodyShopSlug, isUS: bodyIsUS, marketingOptIn } = await request.json() as {
     items: { slug: string; quantity: number; size?: string; color?: string; image?: string }[]
     discountCode?: string
     shopSlug?: string
     isUS?: boolean
+    marketingOptIn?: boolean
   }
 
   // Detect US visitors from Vercel's geo header so every storefront gets it; the body flag is a fallback for local dev
@@ -233,6 +234,7 @@ export async function POST(request: Request) {
       shopSlug,
       cartItems: JSON.stringify(cartMeta),
       ...(discountId ? { discountId } : {}),
+      ...(marketingOptIn === true ? { marketingOptIn: 'yes' } : {}),
     },
   }
 

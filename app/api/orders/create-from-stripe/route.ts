@@ -1,6 +1,7 @@
 import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
 import { resend } from '@/lib/resend'
+import { marketingConsentText } from '@/lib/marketing'
 import { buildOrderConfirmationEmail } from '@/emails/orderConfirmation'
 import { buildNewOrderEmail } from '@/emails/newOrderNotification'
 
@@ -95,6 +96,16 @@ export async function POST(req: Request) {
       },
     },
   })
+
+  // Ticked the marketing box in the cart. Never let this get in the way of the order itself.
+  if (session.metadata?.marketingOptIn === 'yes' && session.customer_details?.email) {
+    const consent = { wording: marketingConsentText(shopSlug), consentedAt: new Date(session.created * 1000) }
+    await prisma.marketingConsent.upsert({
+      where: { customerId_shopId: { customerId: customer.id, shopId: shop.id } },
+      update: consent,
+      create: { ...consent, customerId: customer.id, shopId: shop.id },
+    }).catch(e => console.error('[create-from-stripe] could not save marketing consent:', e))
+  }
 
   const emailItems = cartItems.map(i => ({ name: i.name, quantity: i.quantity, priceAtPurchase: i.price }))
   const from = `Merch Beast <orders@${process.env.RESEND_FROM_DOMAIN ?? 'resend.dev'}>`

@@ -76,12 +76,6 @@ export function MarketplaceNavbar() {
                 >
                   <User size={14} /> Sign In
                 </Link>
-                <Link
-                  href="/account/signup"
-                  className="hidden sm:inline-block border border-black px-3 py-1.5 text-xs tracking-widest uppercase hover:bg-black hover:text-white transition-colors"
-                >
-                  Sign Up
-                </Link>
               </div>
             )}
 

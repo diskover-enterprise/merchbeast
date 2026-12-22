@@ -91,9 +91,7 @@ export default function CheckoutPage() {
           <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-6 text-sm text-orange-800 flex items-center justify-between gap-3">
             <span>
               <Link href="/account/login?callbackUrl=/checkout" className="font-semibold underline">Sign in</Link>
-              {' '}or{' '}
-              <Link href="/account/signup" className="font-semibold underline">create an account</Link>
-              {' '}to save your order history.
+              {' '}to save this order to your account.
             </span>
             <Link href="/account/login?callbackUrl=/checkout" className="shrink-0">
               <LogIn size={18} />

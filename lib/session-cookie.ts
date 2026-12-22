@@ -1,14 +1,12 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 
-// Signed, expiring tokens: cookies for the admin dashboard and the client
-// portal, and the emailed link that confirms a customer signup.
+// Signed, expiring cookies for the admin dashboard and the client portal.
 // Token format: base64url(JSON payload) + '.' + base64url(HMAC-SHA256).
 // The kind is part of the signed payload, so a client token can never be
 // replayed as a dashboard token.
 
 export type SessionKind = 'dashboard' | 'client'
-type TokenKind = SessionKind | 'signup'
 
 const COOKIE_NAMES: Record<SessionKind, string> = {
   dashboard: 'mb-dashboard-auth',
@@ -16,35 +14,20 @@ const COOKIE_NAMES: Record<SessionKind, string> = {
 }
 
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7 // 7 days
-const SIGNUP_MAX_AGE_SECONDS = 60 * 60 // 1 hour
 
 function sign(payload: string, secret: string): Buffer {
   return createHmac('sha256', secret).update(`mb-session:${payload}`).digest()
 }
 
-function createToken(kind: TokenKind, subject: string, maxAge: number): string {
+/** Set-Cookie value for a new session. Throws if NEXTAUTH_SECRET is missing. */
+export function createSessionCookie(kind: SessionKind, subject: string): string {
   const secret = process.env.NEXTAUTH_SECRET
   if (!secret) throw new Error('NEXTAUTH_SECRET is not set')
 
-  const exp = Math.floor(Date.now() / 1000) + maxAge
+  const exp = Math.floor(Date.now() / 1000) + MAX_AGE_SECONDS
   const payload = Buffer.from(JSON.stringify({ kind, sub: subject, exp })).toString('base64url')
-  return `${payload}.${sign(payload, secret).toString('base64url')}`
-}
-
-/** Set-Cookie value for a new session. Throws if NEXTAUTH_SECRET is missing. */
-export function createSessionCookie(kind: SessionKind, subject: string): string {
-  const token = createToken(kind, subject, MAX_AGE_SECONDS)
+  const token = `${payload}.${sign(payload, secret).toString('base64url')}`
   return `${COOKIE_NAMES[kind]}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE_SECONDS}; Secure`
-}
-
-/** Token proving that whoever holds it can read this email address's inbox. */
-export function createSignupToken(email: string): string {
-  return createToken('signup', email, SIGNUP_MAX_AGE_SECONDS)
-}
-
-/** The confirmed email address, or null. */
-export function verifySignupToken(token: string): string | null {
-  return verifyToken('signup', token)
 }
 
 /** Set-Cookie value that signs the user out. */
@@ -53,7 +36,7 @@ export function clearSessionCookie(kind: SessionKind): string {
 }
 
 /** The token's subject if it is genuine, unexpired and of this kind; otherwise null. */
-function verifyToken(kind: TokenKind, token: string | undefined): string | null {
+export function verifySessionToken(kind: SessionKind, token: string | undefined): string | null {
   if (!token) return null
 
   const secret = process.env.NEXTAUTH_SECRET
@@ -84,7 +67,7 @@ export function readSession(
   kind: SessionKind,
   store: { get(name: string): { value: string } | undefined },
 ): string | null {
-  return verifyToken(kind, store.get(COOKIE_NAMES[kind])?.value)
+  return verifySessionToken(kind, store.get(COOKIE_NAMES[kind])?.value)
 }
 
 /** For route handlers: is this request from a signed-in dashboard admin? */

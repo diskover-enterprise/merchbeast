@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
+import { MarketingOptIn } from '@/components/MarketingOptIn'
 import { BELLI_PATH } from '@/app/products/belli-content'
 import { BelliShell } from '@/components/storefront/belli/BelliShell'
 import { BelliProductImage } from '@/components/storefront/belli/Products'
@@ -18,6 +19,7 @@ export default function BelliCartPage() {
 function Bag() {
   const { items, removeFromCart, updateQuantity, total, isUS, currency } = useCart()
   const [loading, setLoading] = useState(false)
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [error, setError] = useState('')
 
   async function checkout() {
@@ -31,6 +33,7 @@ function Bag() {
           items: items.map(i => ({ slug: i.product.slug, quantity: i.quantity, size: i.size, color: i.color, image: i.image })),
           shopSlug: 'belli',
           isUS,
+          marketingOptIn,
         }),
       })
       const data = await res.json()
@@ -83,6 +86,7 @@ function Bag() {
             <div className="bl-cart-summary">
               <div className="bl-cart-row" style={{ fontWeight: 700 }}><span>Subtotal</span><span>${total.toFixed(2)} {currency}</span></div>
               <div className="bl-cart-row" style={{ fontSize: 13 }}><span>Shipping</span><span>{isUS ? '$15 to the US' : '$10 across Canada'}, added at checkout</span></div>
+              <MarketingOptIn shopSlug="belli" checked={marketingOptIn} onChange={setMarketingOptIn} />
               <button className="bl-btn" onClick={checkout} disabled={loading} style={{ marginTop: 12 }}>
                 {loading ? 'Opening checkout…' : 'Check out'}
               </button>
