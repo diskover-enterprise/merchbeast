@@ -59,7 +59,7 @@ export default function ReturnPolicyPage() {
         <div className="frp-section">
           <h2 className="frp-h2">Shipping</h2>
           <p className="frp-p">
-            We ship within Canada only. A flat rate of $9.95 CAD applies to all orders.
+            We ship within Canada and to the US. Shipping is a flat rate of $9.95 CAD plus applicable tax within Canada, and $15.00 USD to the US.
             Orders are processed and shipped within 2–5 business days.
             Please allow 5–10 business days for delivery after shipping.
           </p>

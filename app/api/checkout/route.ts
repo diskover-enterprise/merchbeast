@@ -6,6 +6,10 @@ import { nomoProducts } from '@/app/products/nomo-nomo-products-data'
 import { boastyProducts } from '@/app/products/boasty-collective-products-data'
 import { magariProducts } from '@/app/products/magari-products-data'
 
+// Flat shipping in cents; a shop listed here charges its own Canadian rate instead of $10
+const CANADA_SHIPPING_CENTS: Record<string, number> = { 'fat-rabbit': 995 }
+const US_SHIPPING_CENTS = 1500
+
 function findStaticProduct(slug: string) {
   const main = getProduct(slug)
   if (main) return main
@@ -97,6 +101,8 @@ export async function POST(request: Request) {
     : refererPath.includes('/shop/belli') ? 'belli'
     : 'lunch-lady'
   )
+
+  const shippingCents = isUS ? US_SHIPPING_CENTS : (CANADA_SHIPPING_CENTS[shopSlug] ?? 1000)
 
   // Auto-apply active shop sale
   let saleDiscountCents = 0
@@ -198,7 +204,6 @@ export async function POST(request: Request) {
       : []
     const costMap = Object.fromEntries(costs.map(p => [p.slug, p.cost]))
     const totalCostCents = pricedItems.reduce((sum, { item }) => sum + (costMap[item.slug] ?? 0) * item.quantity, 0)
-    const shippingCents = isUS ? 1500 : 1000
     const totalItems = pricedItems.reduce((sum, { item }) => sum + item.quantity, 0)
     const fulfillmentCents = totalItems * 500 // $5 per item
     applicationFeeAmount = totalCostCents + shippingCents + fulfillmentCents
@@ -217,7 +222,7 @@ export async function POST(request: Request) {
       {
         shipping_rate_data: {
           type: 'fixed_amount',
-          fixed_amount: { amount: isUS ? 1500 : 1000, currency },
+          fixed_amount: { amount: shippingCents, currency },
           display_name: 'Standard Shipping',
           delivery_estimate: {
             minimum: { unit: 'business_day', value: 5 },
