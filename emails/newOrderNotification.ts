@@ -2,6 +2,9 @@ interface OrderItem {
   name: string
   quantity: number
   priceAtPurchase: number
+  size?: string | null
+  color?: string | null
+  image?: string | null
 }
 
 interface NewOrderEmailData {
@@ -21,15 +24,27 @@ export function buildNewOrderEmail(data: NewOrderEmailData): { subject: string; 
   const { restaurantName, customerName, customerEmail, items, total, orderId } = data
 
   const itemRows = items
-    .map(
-      (item) => `
+    .map((item) => {
+      const meta = [item.size, item.color].filter(Boolean).join(' · ')
+      return `
       <tr>
-        <td style="padding:8px 0;color:#374151;font-size:15px;">${item.name} × ${item.quantity}</td>
-        <td style="padding:8px 0;color:#374151;font-size:15px;text-align:right;font-weight:600;">
+        <td style="padding:10px 0;vertical-align:middle;">
+          <table cellpadding="0" cellspacing="0"><tr>
+            ${item.image ? `<td style="padding-right:12px;vertical-align:middle;">
+              <img src="${item.image}" width="56" height="56" style="border-radius:6px;object-fit:cover;display:block;" alt="${item.name}" />
+            </td>` : ''}
+            <td style="vertical-align:middle;">
+              <span style="font-weight:600;color:#111827;font-size:15px;">${item.name}</span>
+              <span style="color:#6b7280;font-size:15px;"> × ${item.quantity}</span>
+              ${meta ? `<br><span style="font-size:12px;color:#6b7280;">${meta}</span>` : ''}
+            </td>
+          </tr></table>
+        </td>
+        <td style="padding:10px 0;color:#374151;font-size:15px;text-align:right;font-weight:600;vertical-align:middle;">
           ${formatCurrency(item.priceAtPurchase * item.quantity)}
         </td>
       </tr>`
-    )
+    })
     .join('')
 
   const html = `<!DOCTYPE html>

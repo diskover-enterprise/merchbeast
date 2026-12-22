@@ -17,6 +17,8 @@ type Shop = {
   about: string | null
   instagram: string | null
   websiteUrl: string | null
+  metaPixelId: string | null
+  gtmId: string | null
 }
 
 type MerchProduct = {
@@ -385,11 +387,11 @@ function ShopEditor({ shop, onSaved }: { shop: Shop; onSaved: (updated: Shop) =>
               <div className="db-field-row">
                 <div className="db-field">
                   <label>Meta Pixel ID</label>
-                  <input type="text" value={(form as any).metaPixelId || ''} onChange={e => set('metaPixelId', e.target.value)} placeholder="e.g. 1234567890123" />
+                  <input type="text" value={form.metaPixelId || ''} onChange={e => set('metaPixelId', e.target.value)} placeholder="e.g. 1234567890123" />
                 </div>
                 <div className="db-field">
                   <label>Google Tag Manager ID</label>
-                  <input type="text" value={(form as any).gtmId || ''} onChange={e => set('gtmId', e.target.value)} placeholder="e.g. GTM-XXXXXXX" />
+                  <input type="text" value={form.gtmId || ''} onChange={e => set('gtmId', e.target.value)} placeholder="e.g. GTM-XXXXXXX" />
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>

@@ -6,7 +6,7 @@ export const LITTLE_FLOWER_SLUG = 'little-flower'
 /** Active dashboard products for LFA Merch Shop, or the launch lineup if none have been added yet. */
 export async function loadLittleFlower() {
   const shop = await prisma.shop
-    .findUnique({ where: { slug: LITTLE_FLOWER_SLUG }, select: { id: true, bannerImage: true, metaPixelId: true, gtmId: true } })
+    .findUnique({ where: { slug: LITTLE_FLOWER_SLUG }, select: { id: true, bannerImage: true } })
     .catch(() => null)
 
   const rows = shop

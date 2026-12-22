@@ -18,6 +18,8 @@ export async function GET(
       secondaryColor: true,
       accentColor: true,
       fontFamily: true,
+      metaPixelId: true,
+      gtmId: true,
       createdAt: true,
     },
   })

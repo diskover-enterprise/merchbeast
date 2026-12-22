@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import type { Product } from './products/products-data'
 import { hasUsdPrice } from '@/lib/currency'
+import { trackAddToCart } from '@/lib/tracking'
 
 export type CartItem = {
   product: Product
@@ -84,6 +85,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const addToCart = useCallback((product: Product, size?: string, color?: string, image?: string) => {
+    trackAddToCart(product, isUS)
     setItems(prev => {
       const key = itemKey(product.slug, size, color)
       const existing = prev.find(i => itemKey(i.product.slug, i.size, i.color) === key)
@@ -92,7 +94,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { product, quantity: 1, size, color, image }]
     })
-  }, [])
+  }, [isUS])
 
   const removeFromCart = useCallback((slug: string, size?: string, color?: string) => {
     const key = itemKey(slug, size, color)

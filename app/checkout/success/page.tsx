@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, Suspense } from 'react'
+import { useEffect, useRef, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCart } from '../../cart-context'
+import { trackEvent } from '@/lib/tracking'
 
 const BRANDS: Record<string, { name: string; shopPath: string; bg: string; color: string; accent: string; font: string }> = {
   'the-1982': {
@@ -71,14 +72,20 @@ function SuccessContent() {
   const sessionId = params.get('session_id')
   const brand = BRANDS[shop] || BRANDS['lunch-lady']
 
+  const reported = useRef(false)
+
   useEffect(() => {
     clearCart()
-    if (sessionId) {
+    if (sessionId && !reported.current) {
+      reported.current = true
       fetch('/api/orders/create-from-stripe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),
-      }).catch(console.error)
+      })
+        .then(res => res.json())
+        .then(data => { if (data.purchase) trackEvent('Purchase', data.purchase, sessionId) })
+        .catch(console.error)
     }
   }, [clearCart, sessionId])
 

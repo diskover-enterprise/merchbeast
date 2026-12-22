@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
 import { MarketingOptIn } from '@/components/MarketingOptIn'
+import { trackCheckout } from '@/lib/tracking'
 import { BELLI_PATH } from '@/app/products/belli-content'
 import { BelliShell } from '@/components/storefront/belli/BelliShell'
 import { BelliProductImage } from '@/components/storefront/belli/Products'
@@ -26,6 +27,7 @@ function Bag() {
     setLoading(true)
     setError('')
     try {
+      trackCheckout(items, currency)
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

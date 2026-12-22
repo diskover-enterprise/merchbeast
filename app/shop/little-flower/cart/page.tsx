@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
 import { MarketingOptIn } from '@/components/MarketingOptIn'
+import { trackCheckout } from '@/lib/tracking'
 import { LittleFlowerShell } from '@/components/storefront/little-flower/LittleFlowerShell'
 import { LITTLE_FLOWER_PATH } from '@/components/storefront/little-flower/Header'
 import { ProductImage } from '@/components/storefront/little-flower/Products'
@@ -26,6 +27,7 @@ function Bag() {
     setLoading(true)
     setError('')
     try {
+      trackCheckout(items, currency)
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

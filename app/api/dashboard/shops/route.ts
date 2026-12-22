@@ -14,6 +14,7 @@ export async function GET() {
       primaryColor: true, accentColor: true,
       heroHeadline: true, about: true,
       instagram: true, websiteUrl: true,
+      metaPixelId: true, gtmId: true,
     },
   })
   return Response.json(shops)

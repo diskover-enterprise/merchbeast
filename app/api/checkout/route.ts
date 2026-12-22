@@ -1,5 +1,7 @@
 import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
+import { packCart } from '@/lib/orders'
+import { readMetaVisitor } from '@/lib/meta-capi'
 import { getProduct } from '@/app/products/products-data'
 import { the1982Products } from '@/app/products/the1982-products-data'
 import { nomoProducts } from '@/app/products/nomo-nomo-products-data'
@@ -209,6 +211,8 @@ export async function POST(request: Request) {
     applicationFeeAmount = totalCostCents + shippingCents + fulfillmentCents
   }
 
+  const visitor = readMetaVisitor(request) // null unless the shopper agreed to tracking
+
   const sessionParams: Parameters<typeof stripe.checkout.sessions.create>[0] = {
     payment_method_types: ['card'],
     line_items: finalLineItems,
@@ -237,9 +241,10 @@ export async function POST(request: Request) {
     } : {}),
     metadata: {
       shopSlug,
-      cartItems: JSON.stringify(cartMeta),
+      ...packCart(cartMeta),
       ...(discountId ? { discountId } : {}),
       ...(marketingOptIn === true ? { marketingOptIn: 'yes' } : {}),
+      ...(visitor ? { metaAgent: visitor.agent, metaIp: visitor.ip, metaFbp: visitor.fbp, metaFbc: visitor.fbc } : {}),
     },
   }
 

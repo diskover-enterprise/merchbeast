@@ -31,30 +31,37 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   const db = getDB()
   const { id } = await params
   const body = await request.json()
+  // Only touch what was sent: the Shops page edits a few fields and must not blank the rest
+  const has = (key: string) => body[key] !== undefined
+  const text = (key: string) => has(key) ? body[key] || null : undefined
+  const json = (key: string, empty: unknown) => has(key) ? JSON.stringify(body[key] || empty) : undefined
+  const number = (key: string, empty: number | null, scale = 1) =>
+    !has(key) ? undefined : body[key] === null || body[key] === '' ? empty : Math.round(Number(body[key]) * scale)
+
   const product = await db.merchProduct.update({
     where: { id },
     data: {
       name: body.name,
-      description: body.description || '',
+      description: has('description') ? body.description || '' : undefined,
       price: body.price,
-      images: JSON.stringify(body.images || []),
-      sizes: JSON.stringify(body.sizes || []),
-      colors: JSON.stringify(body.colors || []),
-      sku: body.sku || null,
-      tag: body.tag || null,
-      active: body.active ?? true,
-      stock: body.stock != null && body.stock !== '' ? Number(body.stock) : null,
-      material: body.material || null,
-      sortOrder: body.sortOrder != null && body.sortOrder !== '' ? Number(body.sortOrder) : 0,
-      colorImages: JSON.stringify(body.colorImages || {}),
-      variants: JSON.stringify(body.variants || []),
-      cost: body.cost != null && body.cost !== '' ? Math.round(Number(body.cost) * 100) : 0,
-      yourCost: body.yourCost != null && body.yourCost !== '' ? Math.round(Number(body.yourCost) * 100) : 0,
-      priceUsd: body.priceUsd != null && body.priceUsd !== '' ? Math.round(Number(body.priceUsd) * 100) : 0,
-      weightGrams: body.weightGrams != null && body.weightGrams !== '' ? Number(body.weightGrams) : 0,
-      productType: body.productType || null,
-      countryOfOrigin: body.countryOfOrigin || null,
-      cusmaCertified: body.cusmaCertified ?? false,
+      images: json('images', []),
+      sizes: json('sizes', []),
+      colors: json('colors', []),
+      sku: text('sku'),
+      tag: text('tag'),
+      active: body.active,
+      stock: number('stock', null),
+      material: text('material'),
+      sortOrder: number('sortOrder', 0) as number | undefined,
+      colorImages: json('colorImages', {}),
+      variants: json('variants', []),
+      cost: number('cost', 0, 100) as number | undefined,
+      yourCost: number('yourCost', 0, 100) as number | undefined,
+      priceUsd: number('priceUsd', 0, 100) as number | undefined,
+      weightGrams: number('weightGrams', 0) as number | undefined,
+      productType: text('productType'),
+      countryOfOrigin: text('countryOfOrigin'),
+      cusmaCertified: body.cusmaCertified,
     },
   })
   return Response.json(deserialize(product))

@@ -9,7 +9,7 @@ const CATEGORY_ORDER = { hat: 0, tee: 1, tote: 2 } as const
 /** Active dashboard products for Magari, or the launch lineup if none have been added yet. */
 export async function loadMagari() {
   const shop = await prisma.shop
-    .findUnique({ where: { slug: MAGARI_SLUG }, select: { id: true, bannerImage: true, metaPixelId: true, gtmId: true } })
+    .findUnique({ where: { slug: MAGARI_SLUG }, select: { id: true, bannerImage: true } })
     .catch(() => null)
 
   const rows = shop

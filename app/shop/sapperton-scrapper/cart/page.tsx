@@ -6,6 +6,7 @@ import { useCart } from '@/app/cart-context'
 import { usdPriceLabel } from '@/lib/currency'
 import { PromoCodeInput } from '@/components/PromoCodeInput'
 import { MarketingOptIn } from '@/components/MarketingOptIn'
+import { trackCheckout } from '@/lib/tracking'
 import { calcSaleDiscountCents } from '@/lib/sale'
 import type { ActiveSale } from '@/lib/sale'
 
@@ -31,6 +32,7 @@ export default function SappertonCartPage() {
     setCheckoutError(null)
     setLoading(true)
     try {
+      trackCheckout(items, currency)
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
 import { MarketingOptIn } from '@/components/MarketingOptIn'
+import { trackCheckout } from '@/lib/tracking'
 
 export default function FatRabbitCartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total: subtotal, setBrandColor, setShopPath, isUS, currency } = useCart()
@@ -98,6 +99,7 @@ export default function FatRabbitCartPage() {
               <MarketingOptIn shopSlug="fat-rabbit" checked={marketingOptIn} onChange={setMarketingOptIn} />
               <a href="/api/checkout" className="frc-checkout" onClick={async (e) => {
                 e.preventDefault()
+                trackCheckout(items, currency)
                 const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items.map((item: any) => ({ slug: item.product.slug, quantity: item.quantity, size: item.size, color: item.color, image: item.image })), shopSlug: 'fat-rabbit', isUS, marketingOptIn }) })
                 const data = await res.json()
                 if (data.url) window.location.href = data.url

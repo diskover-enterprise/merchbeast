@@ -6,7 +6,7 @@ export const BELLI_SLUG = 'belli'
 /** Active dashboard products for Belli, or the launch lineup if none have been added yet. */
 export async function loadBelli() {
   const shop = await prisma.shop
-    .findUnique({ where: { slug: BELLI_SLUG }, select: { id: true, metaPixelId: true, gtmId: true } })
+    .findUnique({ where: { slug: BELLI_SLUG }, select: { id: true } })
     .catch(() => null)
 
   const rows = shop

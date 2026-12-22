@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
 import { MarketingOptIn } from '@/components/MarketingOptIn'
+import { trackCheckout } from '@/lib/tracking'
 import { MagariShell } from '@/components/storefront/magari/MagariShell'
 import { MAGARI_PATH } from '@/components/storefront/magari/Header'
 import { ChalkHeading } from '@/components/storefront/magari/Chalk'
@@ -26,6 +27,7 @@ function Bag() {
     setLoading(true)
     setError('')
     try {
+      trackCheckout(items, currency)
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

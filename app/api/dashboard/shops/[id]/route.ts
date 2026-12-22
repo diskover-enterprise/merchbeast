@@ -23,6 +23,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       heroHeadline: body.heroHeadline || null,
       instagram: body.instagram || null,
       websiteUrl: body.websiteUrl || null,
+      metaPixelId: body.metaPixelId?.trim() || null,
+      gtmId: body.gtmId?.trim() || null,
     },
   })
   return Response.json(updated)
