@@ -112,8 +112,8 @@ export function buildShipment(orderId: string, to: ShipTo, items: ShipmentItem[]
     // Starting size only; the real package size is confirmed in Chit Chats before buying postage
     package_type: 'thick_envelope',
     size_unit: 'in',
-    size_x: 10,
-    size_y: 8,
+    size_x: 12,
+    size_y: 10,
     size_z: 2,
     weight_unit: 'g',
     weight,
