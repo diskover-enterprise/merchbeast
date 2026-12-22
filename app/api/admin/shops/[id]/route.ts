@@ -1,17 +1,11 @@
 import { prisma } from '@/lib/prisma'
-import { getAuthSession } from '@/lib/auth'
-
-async function requireAdmin() {
-  const session = await getAuthSession()
-  if (session?.user?.role !== 'admin') return null
-  return session
-}
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!await requireAdmin()) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!(await isDashboardAuthed())) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { id } = await params
   const shop = await prisma.shop.findUnique({
@@ -32,7 +26,7 @@ export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!await requireAdmin()) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!(await isDashboardAuthed())) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { id } = await params
   const body = await req.json()

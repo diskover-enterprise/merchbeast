@@ -1,6 +1,11 @@
 import Stripe from 'stripe'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function GET() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
   const thirtyDaysAgo = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60

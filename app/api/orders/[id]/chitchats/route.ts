@@ -1,7 +1,7 @@
 import Stripe from 'stripe'
 import { prisma } from '@/lib/prisma'
 import { buildShipment, createShipment, findIssues, findShipment, isTestSite, ShipmentItem } from '@/lib/chitchats'
-import { cookies } from 'next/headers'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 import { NextResponse } from 'next/server'
 
 // Shops with their own Stripe account hold their checkout sessions there; the rest are on ours
@@ -21,8 +21,7 @@ async function findCheckoutSession(paymentIntent: string, stripeAccount: string 
 
 // Creates an unpaid shipment in Chit Chats. Postage is reviewed and bought there, so the order status is left alone.
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const cookieStore = await cookies()
-  if (cookieStore.get('mb-dashboard-auth')?.value !== 'true') {
+  if (!(await isDashboardAuthed())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   if (!process.env.CHITCHATS_API_KEY) {

@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 import { Eye, EyeOff, LogIn } from 'lucide-react'
 import { Suspense } from 'react'
 
@@ -89,13 +88,6 @@ function LoginForm() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <p className="text-center text-sm text-gray-500 mt-5">
-          Don&apos;t have an account?{' '}
-          <Link href="/account/signup" className="text-orange-500 font-medium hover:underline">
-            Create one
-          </Link>
-        </p>
       </div>
     </div>
   )

@@ -3,8 +3,13 @@ import { boastyProducts } from '@/app/products/boasty-collective-products-data'
 import { the1982Products } from '@/app/products/the1982-products-data'
 import { nomoProducts } from '@/app/products/nomo-nomo-products-data'
 import { products as lunchLadyProducts } from '@/app/products/products-data'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function POST() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const shops = await prisma.shop.findMany({ select: { id: true, slug: true } })
   const shopMap: Record<string, string> = {}
   shops.forEach(s => { shopMap[s.slug] = s.id })

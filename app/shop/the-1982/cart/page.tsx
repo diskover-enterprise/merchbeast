@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
 import { usdPriceLabel } from '@/lib/currency'
 import { PromoCodeInput } from '@/components/PromoCodeInput'
+import { MarketingOptIn } from '@/components/MarketingOptIn'
 import { calcSaleDiscountCents } from '@/lib/sale'
 import type { ActiveSale } from '@/lib/sale'
 
@@ -13,6 +14,7 @@ export default function The1982CartPage() {
   useEffect(() => { setBrandColor('#B8860B'); setShopPath('/shop/the-1982') }, [setBrandColor, setShopPath])
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [appliedCode, setAppliedCode] = useState<string | null>(null)
   const [discountCents, setDiscountCents] = useState(0)
   const [activeSale, setActiveSale] = useState<ActiveSale>(null)
@@ -36,6 +38,7 @@ export default function The1982CartPage() {
           items: items.map(i => ({ slug: i.product.slug, quantity: i.quantity, size: i.size, color: i.color })),
           shopSlug: 'the-1982',
           ...(appliedCode ? { discountCode: appliedCode } : {}),
+          marketingOptIn,
         }),
       })
       const data = await res.json()
@@ -172,6 +175,7 @@ export default function The1982CartPage() {
                 onRemove={() => { setAppliedCode(null); setDiscountCents(0) }}
                 theme="dark"
               />
+              <MarketingOptIn shopSlug="the-1982" checked={marketingOptIn} onChange={setMarketingOptIn} />
               <button className="t82-cart-checkout-btn" onClick={handleCheckout} disabled={loading}>
                 {loading ? 'Redirecting...' : 'Proceed to Checkout'}
               </button>

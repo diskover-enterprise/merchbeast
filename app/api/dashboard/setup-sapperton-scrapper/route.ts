@@ -1,7 +1,12 @@
 import { prisma } from '@/lib/prisma'
 import { sappertonProducts } from '@/app/products/sapperton-scrapper-products-data'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function POST() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   let shop = await prisma.shop.findUnique({ where: { slug: 'sapperton-scrapper' } })
   if (!shop) {
     shop = await prisma.shop.create({

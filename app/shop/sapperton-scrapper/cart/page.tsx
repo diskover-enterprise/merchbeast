@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCart } from '@/app/cart-context'
 import { usdPriceLabel } from '@/lib/currency'
 import { PromoCodeInput } from '@/components/PromoCodeInput'
+import { MarketingOptIn } from '@/components/MarketingOptIn'
 import { calcSaleDiscountCents } from '@/lib/sale'
 import type { ActiveSale } from '@/lib/sale'
 
@@ -13,6 +14,7 @@ export default function SappertonCartPage() {
   useEffect(() => { setBrandColor('#b8860b'); setShopPath('/shop/sapperton-scrapper') }, [setBrandColor, setShopPath])
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [appliedCode, setAppliedCode] = useState<string | null>(null)
   const [discountCents, setDiscountCents] = useState(0)
   const [activeSale, setActiveSale] = useState<ActiveSale>(null)
@@ -36,6 +38,7 @@ export default function SappertonCartPage() {
           items: items.map(i => ({ slug: i.product.slug, quantity: i.quantity, size: i.size, color: i.color })),
           shopSlug: 'sapperton-scrapper',
           ...(appliedCode ? { discountCode: appliedCode } : {}),
+          marketingOptIn,
         }),
       })
       const data = await res.json()
@@ -174,6 +177,7 @@ export default function SappertonCartPage() {
                 onRemove={() => { setAppliedCode(null); setDiscountCents(0) }}
                 theme="dark"
               />
+              <MarketingOptIn shopSlug="sapperton-scrapper" checked={marketingOptIn} onChange={setMarketingOptIn} />
               <button className="ss-cart-checkout-btn" onClick={handleCheckout} disabled={loading}>
                 {loading ? 'Redirecting...' : 'Proceed to Checkout'}
               </button>

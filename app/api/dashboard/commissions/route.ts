@@ -1,8 +1,13 @@
 import { prisma } from '@/lib/prisma'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 const FULFILLMENT_FEE_CENTS = 500 // $5.00 per order
 
 export async function GET() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const shops = await prisma.shop.findMany({
     include: {
       orders: {
@@ -62,6 +67,10 @@ export async function GET() {
 
 // POST to mark a month as paid
 export async function POST(request: Request) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const { shopId, month, note } = await request.json()
 
   const existing = await prisma.commissionPayment.findFirst({
@@ -91,6 +100,10 @@ export async function POST(request: Request) {
 
 // DELETE to unmark a payment
 export async function DELETE(request: Request) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const { shopId, month } = await request.json()
   await prisma.commissionPayment.deleteMany({ where: { shopId, month } })
   return Response.json({ ok: true })

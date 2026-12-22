@@ -115,5 +115,7 @@ export async function POST(req: Request) {
     }
   }
 
-  return Response.json({ orders, customerId: customer.id })
+  // The shop record holds the owner's password hash and Stripe account, so never send it to the browser
+  const publicOrders = orders.map(({ shop: _shop, ...order }) => order)
+  return Response.json({ orders: publicOrders, customerId: customer.id })
 }

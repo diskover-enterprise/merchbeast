@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCart } from '../cart-context'
 import { usdPriceLabel } from '@/lib/currency'
 import { PromoCodeInput } from '@/components/PromoCodeInput'
+import { MarketingOptIn } from '@/components/MarketingOptIn'
 import { calcSaleDiscountCents } from '@/lib/sale'
 import type { ActiveSale } from '@/lib/sale'
 
@@ -12,6 +13,7 @@ export default function CartPage() {
   const { items, removeFromCart, updateQuantity, total, brandColor, shopPath, currency } = useCart()
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [appliedCode, setAppliedCode] = useState<string | null>(null)
   const [discountCents, setDiscountCents] = useState(0)
   const [activeSale, setActiveSale] = useState<ActiveSale>(null)
@@ -37,6 +39,7 @@ export default function CartPage() {
           items: items.map(i => ({ slug: i.product.slug, quantity: i.quantity, size: i.size, color: i.color })),
           shopSlug,
           ...(appliedCode ? { discountCode: appliedCode } : {}),
+          marketingOptIn,
         }),
       })
       const text = await res.text()
@@ -180,6 +183,7 @@ export default function CartPage() {
                 onApply={(code, cents) => { setAppliedCode(code); setDiscountCents(cents) }}
                 onRemove={() => { setAppliedCode(null); setDiscountCents(0) }}
               />
+              <MarketingOptIn shopSlug={shopSlug} checked={marketingOptIn} onChange={setMarketingOptIn} />
               <button className="cart-checkout-btn" style={{ background: brandColor }} onClick={handleCheckout} disabled={loading}>
                 {loading ? 'Redirecting...' : 'Proceed to Checkout'}
               </button>

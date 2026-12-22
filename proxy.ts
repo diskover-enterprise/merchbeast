@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
+import { readSession } from '@/lib/session-cookie'
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -15,15 +16,13 @@ export async function proxy(request: NextRequest) {
   const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET })
 
   if (pathname.startsWith('/client') && pathname !== '/client/login') {
-    const auth = request.cookies.get('mb-client-auth')
-    if (!auth) {
+    if (!readSession('client', request.cookies)) {
       return NextResponse.redirect(new URL('/client/login', request.url))
     }
   }
 
   if (pathname.startsWith('/dashboard') && pathname !== '/dashboard-login') {
-    const auth = request.cookies.get('mb-dashboard-auth')
-    if (!auth) {
+    if (!readSession('dashboard', request.cookies)) {
       return NextResponse.redirect(new URL('/dashboard-login', request.url))
     }
   }

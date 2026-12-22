@@ -35,6 +35,7 @@ model Shop {
   commissions       CommissionPayment[]
   discountCodes     DiscountCode[]
   shopSales         ShopSale[]
+  marketingConsents MarketingConsent[]
 
   @@map("Restaurant")
 }
@@ -60,6 +61,7 @@ model Customer {
   passwordHash String?
   createdAt    DateTime @default(now())
   orders       Order[]
+  marketingConsents MarketingConsent[]
 }
 
 model Order {
@@ -184,4 +186,17 @@ model MerchProduct {
   cusmaCertified  Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+// A shopper who ticked the marketing box for a shop, with the wording they agreed to
+model MarketingConsent {
+  id          String   @id @default(cuid())
+  customerId  String
+  shopId      String   @map("restaurantId")
+  wording     String
+  consentedAt DateTime
+  customer    Customer @relation(fields: [customerId], references: [id])
+  shop        Shop     @relation(fields: [shopId], references: [id])
+
+  @@unique([customerId, shopId])
 }

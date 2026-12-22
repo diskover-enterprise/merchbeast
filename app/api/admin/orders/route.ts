@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server'
 import { NextRequest } from 'next/server'
-import { getAuthSession } from '@/lib/auth'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 import { prisma } from '@/lib/prisma'
 
 export async function GET(request: NextRequest) {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== 'admin') {
+  if (!(await isDashboardAuthed())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

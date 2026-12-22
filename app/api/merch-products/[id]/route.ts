@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 function getDB() {
   return prisma
@@ -23,6 +24,10 @@ function deserialize(p: any) {
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const db = getDB()
   const { id } = await params
   const body = await request.json()
@@ -56,6 +61,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const db = getDB()
   const { id } = await params
   await db.merchProduct.delete({ where: { id } })

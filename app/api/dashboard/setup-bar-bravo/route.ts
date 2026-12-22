@@ -1,7 +1,12 @@
 import { prisma } from '@/lib/prisma'
 import { barBravoProducts } from '@/app/products/bar-bravo-products-data'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function POST() {
+  if (!(await isDashboardAuthed())) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   // Create or find the shop
   let shop = await prisma.shop.findUnique({ where: { slug: 'bar-bravo' } })
   if (!shop) {

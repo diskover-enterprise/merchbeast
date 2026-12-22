@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 import { prisma } from '@/lib/prisma'
 
 export async function GET() {
-  const cookieStore = await cookies()
-  if (cookieStore.get('mb-dashboard-auth')?.value !== 'true') {
+  if (!(await isDashboardAuthed())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

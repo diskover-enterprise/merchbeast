@@ -1,9 +1,8 @@
-import { cookies } from 'next/headers'
+import { isDashboardAuthed } from '@/lib/session-cookie'
 import { v2 as cloudinary } from 'cloudinary'
 
 export async function POST(req: Request) {
-  const cookieStore = await cookies()
-  if (cookieStore.get('mb-dashboard-auth')?.value !== 'true')
+  if (!(await isDashboardAuthed()))
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   cloudinary.config({

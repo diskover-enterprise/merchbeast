@@ -1,14 +1,8 @@
 import { prisma } from '@/lib/prisma'
-import { getAuthSession } from '@/lib/auth'
-
-async function requireAdmin() {
-  const session = await getAuthSession()
-  if (session?.user?.role !== 'admin') return null
-  return session
-}
+import { isDashboardAuthed } from '@/lib/session-cookie'
 
 export async function GET(req: Request) {
-  if (!await requireAdmin()) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!(await isDashboardAuthed())) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { searchParams } = new URL(req.url)
   const shopId = searchParams.get('restaurantId') ?? searchParams.get('shopId')
@@ -22,7 +16,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!await requireAdmin()) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!(await isDashboardAuthed())) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json()
   const shopId = body.shopId ?? body.restaurantId
